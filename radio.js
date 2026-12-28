@@ -222,15 +222,21 @@ async function buildSchedule() {
       const wantFadeOut = !triggerAds && jingles.length > 0;
       const res = pushTrack(song, 'song', wantFadeOut, nextPrayerSec);
       if (res.hitPrayer) continue;
-
       if (triggerAds) {
+        // Decide what comes after the last ad BEFORE pushing the ads
+        const nextAfterAds = (jingles.length > 0 && rand() < 0.5) ? 'jingle' : 'song';
         const adCount = Math.floor(rand() * 3) + 1;
+
         for (let i = 0; i < adCount; i++) {
           const ad = pickRandom(ads, rand);
-          const adRes = pushTrack(ad, 'ad', false, nextPrayerSec);
+          // Fade out ONLY if this is the LAST ad AND a jingle comes next
+          const isLastAd = (i === adCount - 1);
+          const adFadeOut = isLastAd && (nextAfterAds === 'jingle');
+
+          const adRes = pushTrack(ad, 'ad', adFadeOut, nextPrayerSec);
           if (adRes.hitPrayer) break;
         }
-        nextType = (jingles.length > 0 && rand() < 0.5) ? 'jingle' : 'song';
+        nextType = nextAfterAds;
       } else {
         nextType = jingles.length > 0 ? 'jingle' : 'song';
       }
