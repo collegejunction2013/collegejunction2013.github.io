@@ -284,6 +284,12 @@ async function buildSchedule() {
   playBtn.textContent = '▶ Play Live Radio';
   statusEl.textContent = 'Ready. Click Play to sync with live broadcast.';
   updateDisplay(findIndexAtTime(getBdSeconds()));
+  // Preload the current live track so clicking Play starts faster
+  const firstIdx = findIndexAtTime(getBdSeconds());
+  if (firstIdx !== -1) {
+    playerA.src = schedule[firstIdx].url;
+    playerA.load();
+}
 }
 
 // =========================================================
@@ -295,12 +301,18 @@ function findIndexAtTime(sec) {
 
 function updateDisplay(idx) {
   const t0 = schedule[idx];
-  const t1 = schedule[idx + 1];
-  const t2 = schedule[idx + 2];
+
+  // Find only the next 2 items that are general songs (skip jingles/ads/etc.)
+  const upcomingSongs = [];
+  for (let i = idx + 1; i < schedule.length && upcomingSongs.length < 2; i++) {
+    if (schedule[i].type === 'song') {
+      upcomingSongs.push(schedule[i]);
+    }
+  }
 
   document.getElementById('track-0').textContent = t0 ? t0.name : 'Loading...';
-  document.getElementById('track-2').textContent = t2 ? t2.name : '---';
-  document.getElementById('track-1').textContent = t1 ? t1.name : '---';
+  document.getElementById('track-1').textContent = upcomingSongs[0] ? upcomingSongs[0].name : '---';
+  document.getElementById('track-2').textContent = upcomingSongs[1] ? upcomingSongs[1].name : '---';
 }
 
 function stopBoth() {
@@ -371,7 +383,7 @@ function runTicker() {
   const standby = getStandbyPlayer();
 
   // Preload next track into standby player ~10 seconds before transition
-  if (next && nextSlotPreloadedIdx !== currentIdx + 1 && (current.end - nowSec) <= 10) {
+  if (next && nextSlotPreloadedIdx !== currentIdx + 1 && (current.end - nowSec) <= 20) {
     standby.src = next.url;
     standby.volume = current.fadeOut ? 0 : 1;
     standby.load();
