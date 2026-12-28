@@ -6,7 +6,7 @@ const FOLDERS = {
   jingles: 'rcm-jingles',   // Jingles
   ads: 'rcm-ads',           // Advertisements
   adhan: 'rcm-adhan',       // Adhan files (works with 1 or more)
-  islamic: 'rcm-islamic'    // Bengali Islamic songs / ghazals
+  islamic: 'rcl-islamic'    // Bengali Islamic songs / ghazals
 };
 
 const CROSSFADE_SEC = 4;    // Seconds of overlap between songs & jingles
