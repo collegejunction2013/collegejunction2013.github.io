@@ -6,7 +6,7 @@ const FOLDERS = {
   jingles: 'rcm-jingles',
   ads: 'rcm-ads',
   adhan: 'rcm-adhan',
-  islamic: 'rlc-islamic'
+  islamic: 'rcl-islamic'
 };
 
 const CROSSFADE_SEC = 4;
@@ -120,7 +120,7 @@ async function fetchPrayerTimes() {
   try {
     const d = getBdNow();
     const dateStr = `${d.getUTCDate()}-${d.getUTCMonth() + 1}-${d.getUTCFullYear()}`;
-    const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${dateStr}?city=${encodeURIComponent(CITY)}&country=${encodeURIComponent(COUNTRY)}&method=1`);
+    const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${dateStr}?city=${encodeURIComponent(CITY)}&country=${encodeURIComponent(COUNTRY)}&method=1&school=1`);
     const data = await res.json();
     const timings = data.data.timings;
     return ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(name => {
