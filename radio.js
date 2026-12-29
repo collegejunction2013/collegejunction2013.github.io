@@ -120,10 +120,20 @@ async function fetchPrayerTimes() {
   try {
     const d = getBdNow();
     const dateStr = `${d.getUTCDate()}-${d.getUTCMonth() + 1}-${d.getUTCFullYear()}`;
+    const isFriday = d.getUTCDay() === 5; // 5 = Friday
+
     const res = await fetch(`https://api.aladhan.com/v1/timingsByCity/${dateStr}?city=${encodeURIComponent(CITY)}&country=${encodeURIComponent(COUNTRY)}&method=1&school=1`);
     const data = await res.json();
     const timings = data.data.timings;
+
     return ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(name => {
+      if (name === 'Dhuhr') {
+        return {
+          name: isFriday ? 'Jummah' : 'Dhuhr',
+          // 12:15 PM on Fridays, 1:00 PM on all other days
+          sec: isFriday ? (12 * 3600 + 15 * 60) : (13 * 3600)
+        };
+      }
       const [h, m] = timings[name].split(' ')[0].split(':').map(Number);
       return { name, sec: h * 3600 + m * 60 };
     });
